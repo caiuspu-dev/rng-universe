@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RNG Universe — Prototype 2</title>
+<style>
+:root{--gold:#e7bd58;--gold2:#ffdf83;--bg:#08090d;--panel:#11131b;--panel2:#171a24;--line:#292d3a;--muted:#9ba1b2;--text:#f5f2e9;--green:#6be0a0;--red:#ff7184}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -20%,#3c2d14 0,transparent 42%),var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--line);background:#1b1e29;color:var(--text);border-radius:11px;padding:10px 14px}button:hover{border-color:var(--gold);color:var(--gold2)}button:disabled{opacity:.5;cursor:not-allowed}
+.top{display:flex;align-items:center;justify-content:space-between;padding:18px 24px;border-bottom:1px solid var(--line);background:#090a0fee;position:sticky;top:0;z-index:5;backdrop-filter:blur(14px)}
+.brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:.08em}.logo{width:38px;height:38px;border-radius:50%;background:radial-gradient(circle,#fff1b6 0 5%,#e7bd58 8% 20%,#7b5318 43%,#17101d 70%);box-shadow:0 0 24px #e7bd5860}
+.brand span{color:var(--gold)}.tag{font-size:10px;color:var(--muted);letter-spacing:.2em;margin-top:3px}
+.tabs{display:flex;gap:8px}.tab.active{background:linear-gradient(135deg,#f3d47e,#b8862c);color:#1a1307;border-color:transparent;font-weight:800}
+.wrap{max-width:1450px;margin:auto;padding:22px}.status{margin:0 0 16px;padding:12px 15px;border:1px solid #554622;border-radius:12px;background:#211b0e;color:#f4d98d;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:16px}.stat,.panel{background:linear-gradient(145deg,#171a24,#10121a);border:1px solid var(--line);border-radius:16px}.stat{padding:14px}.stat small{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.1em}.stat strong{display:block;font-size:22px;margin-top:6px;color:var(--gold2);overflow-wrap:anywhere}
+.progress{height:8px;background:#292d38;border-radius:9px;overflow:hidden;margin-top:10px}.progress>i{display:block;height:100%;background:linear-gradient(90deg,#a97824,#ffe18b);width:0}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,.8fr);gap:16px}.panel{padding:18px}.panel h2{font-size:17px;margin:0 0 14px}.muted{color:var(--muted)}.rollarea{text-align:center;padding:24px 12px}.number{font-size:clamp(42px,8vw,78px);font-weight:900;letter-spacing:.04em;color:#ffe39a;text-shadow:0 0 26px #e7bd5850;overflow-wrap:anywhere;min-height:1.25em}.rank{display:inline-block;margin:10px auto;padding:7px 15px;border-radius:99px;border:1px solid var(--gold);color:var(--gold2);font-weight:800;letter-spacing:.1em}.rollbtn{font-size:20px;font-weight:900;letter-spacing:.12em;padding:16px 42px;border:0;color:#201707;background:linear-gradient(135deg,#fff0b3,#d7a83d 60%,#a96d1b);box-shadow:0 8px 32px #d7a83d30;margin:14px 0}.rollbtn:hover{color:#160f04;transform:translateY(-1px)}
+.controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px}.controls label{font-size:12px;color:var(--muted)}select,input{background:#0b0d13;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;max-width:100%}
+.result{margin-top:16px;text-align:left;border-top:1px solid var(--line);padding-top:14px}.resultrow{display:flex;justify-content:space-between;gap:10px;padding:6px 0;font-size:13px}.badgechips{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}.chip{font-size:11px;padding:6px 9px;border-radius:9px;background:#242837;border:1px solid #34394a}.chip.contribute{border-color:#b99143;color:#ffe29a}.chip.mutedchip{opacity:.6}
+.rolllist{max-height:570px;overflow:auto}.rollitem{padding:10px 0;border-bottom:1px solid #252936}.rollitem:last-child{border:0}.rolltop{display:flex;justify-content:space-between;gap:10px;font-weight:800}.rollmeta{font-size:11px;color:var(--muted);margin-top:4px}
+.collectionHead{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}.filters{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.filters input{min-width:220px;flex:1}.filters select{min-width:145px}
+.summarytiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}.tile{background:#0d1017;border:1px solid var(--line);border-radius:12px;padding:12px}.tile b{font-size:19px;color:var(--gold2);display:block}.tile small{color:var(--muted)}
+.badgelist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.badgecard{border:1px solid var(--line);background:#11141d;border-radius:13px;padding:12px;min-width:0}.badgecard:hover{border-color:#80672e}.badgehead{display:flex;align-items:center;gap:9px}.emoji{font-size:23px}.badgename{font-weight:800;font-size:13px;overflow-wrap:anywhere}.badgeinfo{font-size:11px;color:var(--muted);margin-top:7px;line-height:1.45}.rarity{font-size:9px;text-transform:uppercase;letter-spacing:.12em;font-weight:900;color:var(--gold2)}.owned{color:var(--green)}
+.empty{padding:24px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
+#collection{display:none}.footer{padding:20px 0;color:var(--muted);font-size:11px;text-align:center}
+@media(max-width:950px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,1fr)}.badgelist{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:580px){.top{padding:12px;align-items:flex-start;gap:12px;flex-direction:column}.wrap{padding:12px}.stats{grid-template-columns:repeat(2,1fr)}.stat strong{font-size:18px}.summarytiles{grid-template-columns:repeat(2,1fr)}.badgelist{grid-template-columns:1fr}.rollbtn{width:100%}}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="brand"><div class="logo"></div><div>RNG <span>UNIVERSE</span><div class="tag">ROLL. DISCOVER. CONQUER.</div></div></div>
+ <nav class="tabs"><button class="tab active" id="gameTab">Game</button><button class="tab" id="badgesTab">Badge Collection</button></nav>
+</header>
+<main class="wrap">
+ <div class="status" id="loadStatus">Loading the verified 233-badge catalogue from the source repository…</div>
+ <section id="game">
+  <div class="stats">
+   <div class="stat"><small>Level</small><strong id="levelStat">1</strong><div class="progress"><i id="levelBar"></i></div><small id="levelProgress">0 / 500 XP</small></div>
+   <div class="stat"><small>Total XP</small><strong id="xpStat">0</strong></div>
+   <div class="stat"><small>Coins</small><strong id="coinStat">0</strong></div>
+   <div class="stat"><small>Player Rank</small><strong id="playerRankStat">Beginner</strong></div>
+   <div class="stat"><small>Total Rolls</small><strong id="rollStat">0</strong></div>
+  </div>
+  <div class="grid">
+   <section class="panel">
+    <div class="rollarea">
+     <div class="muted" style="letter-spacing:.2em;font-size:11px">YOUR LATEST ROLL</div>
+     <div class="number" id="latestNumber">—</div>
+     <div class="rank" id="latestRank">READY TO ROLL</div>
+     <div><button class="rollbtn" id="rollButton" disabled>ROLL</button></div>
+     <div class="controls">
+      <label>Difficulty <select id="difficulty"><option value="Normal">Normal</option><option value="Easy" disabled>Easy 🔒 (roll Landwaste in Normal)</option><option value="Hard" disabled>Hard 🔒 (roll Divine+)</option></select></label>
+      <label>Number range <select id="range"><option value="easy">Easy · 1–999</option><option value="normal" selected>Normal · 0–1,000,000</option><option value="hard">Hard · 0–9,999,999,999</option></select></label>
+     </div>
+     <div id="unlockNote" class="muted" style="font-size:11px;margin-top:8px">Easy: roll Landwaste in Normal · Hard: roll Divine or higher</div>
+    </div>
+    <div class="result" id="latestResult"><div class="muted">Your roll results, matching badges and XP breakdown will appear here.</div></div>
+   </section>
+   <section class="panel">
+    <h2>Recent 20 Rolls</h2><div class="rolllist" id="recentList"><div class="empty">No rolls yet.</div></div>
+   </section>
+  </div>
+  <div class="panel" style="margin-top:16px">
+   <h2>Badge XP stacking rules</h2>
+   <div class="muted" style="font-size:13px;line-height:1.6">
+    Every matching badge is displayed and its repeat count is tracked. Standalone badges each award their full XP. Within a named family, only the highest-XP matching badge contributes XP on that roll; other matching family badges are still shown. Legendary Numbers (1, 2, 3, 7 and 1,000,000) award an additional 1,000,000,000 XP each time they are rolled.
+   </div>
+  </div>
+ </section>
+ <section id="collection">
+  <div class="collectionHead"><div><h1 style="margin:0 0 4px">Badge Collection</h1><div class="muted">All 233 original badges, organized into RNG Universe rarity tiers.</div></div><button id="exportBtn">Export catalogue JSON</button></div>
+  <div class="summarytiles">
+   <div class="tile"><b id="catalogCount">0 / 233</b><small>Catalogue loaded</small></div>
+   <div class="tile"><b id="ownedCount">0 / 233</b><small>Discovered</small></div>
+   <div class="tile"><b id="familyCount">0</b><small>Mapped families</small></div>
+   <div class="tile"><b id="standaloneCount">0</b><small>Standalone badges</small></div>
+  </div>
+  <div class="filters">
+   <input id="search" placeholder="Search badge name, family or condition…">
+   <select id="rarityFilter"><option value="">All rarities</option></select>
+   <select id="familyFilter"><option value="">All families</option></select>
+   <select id="statusFilter"><option value="">All badges</option><option value="owned">Discovered</option><option value="unowned">Undiscovered</option></select>
+  </div>
+  <div class="muted" id="showing" style="font-size:12px;margin:0 0 10px"></div>
+  <div class="badgelist" id="badgeList"><div class="empty">Waiting for catalogue…</div></div>
+ </section>
+ <div class="footer">RNG Universe prototype 2 · Local browser save · Badge catalogue sourced from the RNG Infinite repository. This is a prototype; specialized detector rules still need full verification before launch.</div>
+</main>
+<script>
+const META_URLS=[
+ "https://cdn.jsdelivr.net/gh/iloverhythia/rng-infinite@claude/amazing-volta-pbd520/tools/source/meta.json",
+ "https://raw.githubusercontent.com/iloverhythia/rng-infinite/claude/amazing-volta-pbd520/tools/source/meta.json"
+];
+const FAMILY_URLS=[
+ "https://cdn.jsdelivr.net/gh/iloverhythia/rng-infinite@claude/amazing-volta-pbd520/tools/source/family.json",
+ "https://raw.githubusercontent.com/iloverhythia/rng-infinite/claude/amazing-volta-pbd520/tools/source/family.json"
+];
+const CATALOGUE_CACHE_KEY="rngUniverseVerifiedBadgeCatalogueV1";
+const quotas=[50,40,35,30,25,20,15,10,8], rarities=["Common","Uncommon","Rare","Epic","Anomaly","Mythic","Celestial","Godlike","Impossible"];
+const rankNames=["Landwaste","Garbage","Trash","Common","Uncommon","Rare","Epic","Anomaly","Mythic","Celestial","Divine","Godlike","Impossible"];
+// Divine is 0.0004% (1 in 250,000); Celestial is adjusted slightly so all odds total 100%.
+const rankOdds=[.02,8,10,28.98,25,14,10,3.5,.4,.0993,.0004,.0002,.0001];
+// Divine's coin reward is a temporary prototype value pending the user's reward review.
+const coinRewards=[60,5,1,1,2,5,10,20,50,100,150,250,500];
+const playerRanks=[["Beginner",0],["Novice",5000],["Apprentice",10000],["Adept",100000],["Expert",500000],["Veteran",1000000],["Elite",10000000],["Master",100000000],["Grandmaster",500000000],["Legend",1000000000],["Mythical",10000000000],["Transcendent",100000000000],["Eternal",500000000000],["God",1000000000000]];
+let badges=[],state={xp:0,coins:0,level:1,rolls:0,counts:{},history:[],easyUnlocked:false,hardUnlocked:false};
+try{state={...state,...JSON.parse(localStorage.getItem("rngUniverseProto2")||"{}")}}catch(e){}
+let recent=Array.isArray(state.history)?state.history:[];
+const $=id=>document.getElementById(id), fmt=n=>Number(n||0).toLocaleString("en-US");
+function save(){localStorage.setItem("rngUniverseProto2",JSON.stringify(state))}
+function levelNeed(level){return Math.round(500+Math.pow(level,1.65)*100)}
+function levelStart(level){let total=0;for(let i=1;i<level;i++)total+=levelNeed(i);return total}
+function playerRank(){let out=playerRanks[0][0];for(const [name,need] of playerRanks)if(state.xp>=need)out=name;return out}
+function updateUnlockUI(){
+ const difficulty=$("difficulty"),easy=difficulty.querySelector('option[value="Easy"]'),hard=difficulty.querySelector('option[value="Hard"]');
+ if(easy){easy.disabled=!state.easyUnlocked;easy.textContent=state.easyUnlocked?"Easy":"Easy 🔒 (roll Landwaste in Normal)"}
+ if(hard){hard.disabled=!state.hardUnlocked;hard.textContent=state.hardUnlocked?"Hard":"Hard 🔒 (roll Divine+)"}
+ if(!state.easyUnlocked&&difficulty.value==="Easy")difficulty.value="Normal";
+ if(!state.hardUnlocked&&difficulty.value==="Hard")difficulty.value="Normal";
+ const note=$("unlockNote");if(note)note.textContent=`Easy: ${state.easyUnlocked?"UNLOCKED":"roll Landwaste in Normal"} · Hard: ${state.hardUnlocked?"UNLOCKED":"roll Divine or higher"}`;
+}
+function updateStats(){
+ updateUnlockUI();
+ $("levelStat").textContent=fmt(state.level);$("xpStat").textContent=fmt(state.xp);$("coinStat").textContent=fmt(state.coins);$("rollStat").textContent=fmt(state.rolls);$("playerRankStat").textContent=playerRank();
+ const need=levelNeed(state.level),within=Math.max(0,state.xp-levelStart(state.level)),pct=Math.max(0,Math.min(100,within/need*100));
+ $("levelBar").style.width=pct+"%";$("levelProgress").textContent=fmt(within)+" / "+fmt(need)+" XP";
+}
+function rarityColor(r){return ({Divine:"#ff8df2",Common:"#b9bdc8",Uncommon:"#67d7a1",Rare:"#69a8ff",Epic:"#c58aff",Anomaly:"#ff9b55",Mythic:"#ed75d4",Celestial:"#70d8ff",Godlike:"#ffd45f",Impossible:"#ff667f"})[r]||"#e7bd58"}
+async function fetchSourceJson(urls,apiPath){
+ let last;
+ for(const url of urls){
+  try{
+   const controller=new AbortController();
+   const timer=setTimeout(()=>controller.abort(),9000);
+   try{
+    const r=await fetch(url,{cache:"no-store",signal:controller.signal,mode:"cors"});
+    if(!r.ok)throw Error("Source HTTP "+r.status);
+    return await r.json();
+   }finally{clearTimeout(timer)}
+  }catch(e){last=e}
+ }
+ try{
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),9000);
+  try{
+   const u="https://api.github.com/repos/iloverhythia/rng-infinite/contents/"+apiPath+"?ref=claude%2Famazing-volta-pbd520";
+   const r=await fetch(u,{headers:{"Accept":"application/vnd.github+json"},cache:"no-store",signal:controller.signal});
+   if(!r.ok)throw Error("GitHub API HTTP "+r.status);
+   const j=await r.json();
+   if(!j.content)throw Error("GitHub API returned no file content");
+   const binary=atob(j.content.replace(/\s/g,""));
+   const bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));
+   return JSON.parse(new TextDecoder().decode(bytes));
+  }finally{clearTimeout(timer)}
+ }catch(e){last=e}
+ throw last||Error("Could not retrieve source data");
+}
+async function loadCatalogue(){
+ try{
+  let cached=null;
+  try{cached=JSON.parse(localStorage.getItem(CATALOGUE_CACHE_KEY)||"null")}catch(e){}
+  let meta,fam;
+  if(cached&&Array.isArray(cached.meta)&&cached.meta.length===233&&cached.family&&typeof cached.family==="object"){
+   meta=cached.meta;fam=cached.family;
+  }else{
+   $("loadStatus").textContent="Loading the verified 233-badge catalogue from the source repository…";
+   [meta,fam]=await Promise.all([
+    fetchSourceJson(META_URLS,"tools/source/meta.json"),
+    fetchSourceJson(FAMILY_URLS,"tools/source/family.json")
+   ]);
+   if(!Array.isArray(meta)||meta.length!==233||!fam||typeof fam!=="object")throw Error("Source catalogue validation failed");
+   try{localStorage.setItem(CATALOGUE_CACHE_KEY,JSON.stringify({meta,family:fam}))}catch(e){}
+  }
+  const sorted=[...meta].sort((a,b)=>a.score-b.score||a.label.localeCompare(b.label));
+  let p=0;badges=rarities.flatMap((rarity,i)=>{const chunk=sorted.slice(p,p+quotas[i]);const out=chunk.map((b,j)=>({number:p+j+1,id:b.id,name:b.label,xp:b.score,rarity,family:fam[b.id]||null,description:b.desc||"",emoji:b.emoji||"🏅",probability:b.probability}));p+=quotas[i];return out});
+  if(badges.length!==233)throw Error("Catalogue count mismatch: expected 233, received "+badges.length);
+  const familyTotal=Object.keys(fam).length;
+  $("loadStatus").textContent="✓ Verified catalogue loaded: 233 badges · 9 rarity tiers · "+familyTotal+" original family mappings · 65 standalone badges.";
+  $("loadStatus").style.background="#102219";$("loadStatus").style.borderColor="#285b3d";$("loadStatus").style.color="#9ce8b7";
+  $("rollButton").disabled=false;buildFilters();renderBadges();updateStats();
+ }catch(err){
+  badges=[];
+  $("loadStatus").textContent="⚠ Badge catalogue could not load. Check the connection and reload; rolling is still enabled.";
+  $("loadStatus").style.background="#2a2110";$("loadStatus").style.borderColor="#72551c";$("loadStatus").style.color="#ffdf83";
+  $("rollButton").disabled=false;
+  $("catalogCount").textContent="0 / 233";$("ownedCount").textContent="0 / 233";
+  $("familyCount").textContent="—";$("standaloneCount").textContent="—";
+  $("showing").textContent="Badge catalogue unavailable";
+  $("badgeList").innerHTML='<div class="empty">The game can still roll. Badge collection data could not be retrieved.</div>';
+ }
+}
+function buildFilters(){
+ for(const r of rarities){const o=document.createElement("option");o.value=r;o.textContent=r;$("rarityFilter").append(o)}
+ [...new Set(badges.map(b=>b.family).filter(Boolean))].sort().forEach(f=>{const o=document.createElement("option");o.value=f;o.textContent=f;$("familyFilter").append(o)});
+ $("catalogCount").textContent=badges.length+" / 233";$("familyCount").textContent=new Set(badges.map(b=>b.family).filter(Boolean)).size;$("standaloneCount").textContent=badges.filter(b=>!b.family).length;
+}
+function renderBadges(){
+ const q=$("search").value.trim().toLowerCase(),r=$("rarityFilter").value,f=$("familyFilter").value,s=$("statusFilter").value;
+ const rows=badges.filter(b=>(!q||(b.name+" "+(b.family||"Standalone")+" "+b.description).toLowerCase().includes(q))&&(!r||b.rarity===r)&&(!f||(b.family||"Standalone")===f)&&(!s||(s==="owned"?state.counts[b.id]>0:!state.counts[b.id])));
+ $("ownedCount").textContent=badges.filter(b=>state.counts[b.id]>0).length+" / 233";$("showing").textContent="Showing "+rows.length+" of 233 badges";
+ $("badgeList").innerHTML=rows.map(b=>`<article class="badgecard" style="border-top:2px solid ${rarityColor(b.rarity)}"><div class="badgehead"><span class="emoji">${esc(b.emoji)}</span><div><div class="badgename">${esc(b.name)}</div><div class="rarity" style="color:${rarityColor(b.rarity)}">${b.rarity}</div></div></div><div class="badgeinfo">${fmt(b.xp)} XP · ${b.family?esc(b.family):"Standalone"}<br>${esc(b.description)}<br><span class="${state.counts[b.id]?"owned":""}">${state.counts[b.id]?"Discovered ×"+state.counts[b.id]:"Undiscovered"}</span></div></article>`).join("")||'<div class="empty">No badges match these filters.</div>';
+}
+function esc(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function hasRun(d,n){for(let i=0;i<=d.length-n;i++){let up=true,down=true;for(let j=1;j<n;j++){up&&=+d[i+j]===+d[i]+j;down&&=+d[i+j]===+d[i]-j}if(up||down)return true}return false}
+function isPrime(n){if(n<2)return false;for(let i=2;i*i<=n;i++)if(n%i===0)return false;return true}
+function isPower(n,k){if(n<1)return false;const x=Math.round(Math.pow(n,1/k));for(let a=Math.max(1,x-2);a<=x+2;a++)if(Math.pow(a,k)===n)return true;return false}
+function containsPalindrome(d,min=4){for(let len=min;len<=d.length;len++)for(let i=0;i+len<=d.length;i++){const s=d.slice(i,i+len);if(s===s.split("").reverse().join(""))return true}return false}
+function consecSplit(d,k){function rec(pos,left,prev){if(left===0)return pos===d.length;if(pos>=d.length)return false;for(let len=1;len<=d.length-pos;len++){const part=Number(d.slice(pos,pos+len));if(pos===0||part===prev+1)if(rec(pos+len,left-1,part))return true}return false}return rec(0,k,0)}
+function detect(b,n){
+ const d=String(n),v=Number(n),desc=b.description.toLowerCase(),name=b.name.toLowerCase(),freq={};[...d].forEach(x=>freq[x]=(freq[x]||0)+1);
+ const counts=Object.values(freq),unique=counts.length,ends=s=>d.endsWith(s),has=s=>d.includes(s);
+ const exact=desc.match(/exactly\s+["']?([\d,]+)["']?/i);
+ if(exact)return d===exact[1].replace(/,/g,"");
+ if(desc.startsWith("the number ")||/^the number (zero|one|two|three|four|five|six|seven|eight|nine)\.?$/.test(desc)){
+  const words=["zero","one","two","three","four","five","six","seven","eight","nine"],w=desc.match(/the number (zero|one|two|three|four|five|six|seven|eight|nine)/);if(w)return d===String(words.indexOf(w[1]));
+ }
+ const quoted=[...b.description.matchAll(/["']([\d,]+)["']/g)].map(m=>m[1].replace(/,/g,""));
+ if(desc.includes("contains")&&quoted.length&&quoted.some(x=>d.includes(x)))return true;
+ let m;
+ if((m=desc.match(/exactly (\d+) digits/)))return d.length===+m[1];
+ if((m=desc.match(/exactly (\d+) different digits/)))return unique===+m[1];
+ if((m=desc.match(/exactly one ["'](\d)["']/)))return freq[m[1]]===1;
+ if(desc.includes("no repeated digits"))return unique===d.length;
+ if(desc.includes("all digits are the same"))return unique===1;
+ if(desc.includes("contains no zeros"))return !has("0");
+ if(desc.includes("contains a pair of matching digits"))return counts.some(c=>c>=2);
+ if(desc.includes("contiguous pair of matching"))return /(.)\1/.test(d);
+ if(desc.includes("contains exactly one")&&desc.includes('"0"'))return freq["0"]===1;
+ if(desc.includes("first digit is larger than the last"))return +d[0]>+d.at(-1);
+ if(desc.includes("first digit is smaller than the last"))return +d[0]<+d.at(-1);
+ if(desc.includes("first and last digits differ by exactly 1"))return Math.abs(+d[0]-+d.at(-1))===1;
+ if(desc.includes("first and last digits are identical"))return d[0]===d.at(-1);
+ if(desc.includes("first and last digits match")&&desc.includes("different digit"))return d.length>=3&&d[0]===d.at(-1)&&new Set(d.slice(1,-1)).size>0&&[...d.slice(1,-1)].some(x=>x!==d[0]);
+ if(desc.includes("divisible by 2"))return v%2===0;
+ if(desc.includes("not divisible by 2"))return v%2!==0;
+ if((m=desc.match(/divisible by (\d+)/)))return v%+m[1]===0;
+ if(desc.includes("divisible by the sum of its own digits"))return [...d].reduce((a,x)=>a+ +x,0)>0&&v%[...d].reduce((a,x)=>a+ +x,0)===0;
+ if(desc.includes("contains the number 7"))return has("7");
+ if(desc.includes("contains two distinct pairs"))return counts.filter(c=>c>=2).length>=2;
+ if(desc.includes("contains three identical digits"))return counts.some(c=>c>=3);
+ if(desc.includes("four identical digits"))return counts.some(c=>c>=4);
+ if(desc.includes("five identical digits"))return counts.some(c=>c>=5);
+ if(desc.includes("six identical digits"))return counts.some(c=>c>=6);
+ if(desc.includes("all digits are either all even or all odd"))return [...d].every(x=>+x%2===+d[0]%2);
+ if(desc.includes("strictly alternate between even and odd"))return [...d].every((x,i)=>!i||(+x%2)!==(+d[i-1]%2));
+ if(desc.includes("only digits from 5 to 9"))return [...d].every(x=>+x>=5);
+ if(desc.includes("only digits from 0 to 4"))return [...d].every(x=>+x<=4);
+ if(desc.includes("digits never increase"))return [...d].every((x,i)=>!i||+x<=+d[i-1]);
+ if(desc.includes("strictly decreases"))return [...d].every((x,i)=>!i||+x<+d[i-1]);
+ if(desc.includes("strictly increases"))return [...d].every((x,i)=>!i||+x>+d[i-1]);
+ if(desc.includes("decreases by exactly 1"))return [...d].every((x,i)=>!i||+d[i-1]-+x===1);
+ if(desc.includes("increases by exactly 1"))return [...d].every((x,i)=>!i||+x-+d[i-1]===1);
+ if((m=desc.match(/contains a sequence of (\d+) consecutive digits/)))return hasRun(d,+m[1]);
+ if(desc.includes("palindrome"))return containsPalindrome(d,4)||d===d.split("").reverse().join("");
+ if(desc.includes("sum exactly to 21"))return [...d].reduce((a,x)=>a+ +x,0)===21;
+ if(desc.includes("sum of its digits is less than 15"))return [...d].reduce((a,x)=>a+ +x,0)<15;
+ if(desc.includes("sum of first half")&&desc.includes("second half")){const h=Math.floor(d.length/2);return [...d.slice(0,h)].reduce((a,x)=>a+ +x,0)===[...d.slice(d.length-h)].reduce((a,x)=>a+ +x,0)}
+ if(desc.includes("contains a palindrome of 4"))return containsPalindrome(d,4);
+ if(desc.includes("looks the same when rotated")){const map={"0":"0","1":"1","6":"9","8":"8","9":"6"};return [...d].every(x=>map[x]!==undefined)&&d.split("").reverse().map(x=>map[x]).join("")===d}
+ if(desc.includes("a perfect square"))return isPower(v,2);
+ if(desc.includes("perfect cube"))return isPower(v,3);
+ if((m=desc.match(/perfect (fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|thirteenth|seventeenth|nineteenth) power/))){const k={fourth:4,fifth:5,sixth:6,seventh:7,eighth:8,ninth:9,tenth:10,eleventh:11,thirteenth:13,seventeenth:17,nineteenth:19}[m[1]];return isPower(v,k)}
+ if((m=desc.match(/a power of (\d+)/))){let x=+m[1];if(v===1)return true;while(x<v&&x<1e12)x*=+m[1];return x===v}
+ if(desc.includes("fibonacci sequence")){let a=0,b=1;while(b<v&&b<1e12)[a,b]=[b,a+b];return v===0||b===v}
+ if(desc.includes("divisible only by 1 and itself"))return isPrime(v);
+ if(desc.includes("product of two consecutive integers")){const x=Math.floor(Math.sqrt(v));return x*(x+1)===v}
+ if(desc.includes("raised to itself")){for(let x=1;x<=10;x++)if(Math.pow(x,x)===v)return true;return false}
+ if(desc.includes("factorial number")){let x=1;for(let i=1;i<=12;i++){x*=i;if(x===v)return true;if(x>v)break}return false}
+ if(desc.includes("exactly four digits")||desc.includes("has exactly four digits"))return d.length===4;
+ if(desc.includes("has exactly five digits"))return d.length===5;
+ if(desc.includes("has exactly three digits"))return d.length===3;
+ if(desc.includes("has exactly two digits"))return d.length===2;
+ if(desc.includes("has exactly one digit"))return d.length===1;
+ if(desc.includes("starts with a pair")&&desc.includes("ends with a different pair"))return d.length>=4&&d[0]===d[1]&&d.at(-1)===d.at(-2)&&d[0]!==d.at(-1);
+ if(desc.includes("first two digits match the last two"))return d.length>=4&&d.slice(0,2)===d.slice(-2);
+ if(desc.includes("first two digits are reversed as the last two"))return d.length>=4&&d.slice(0,2)===d.slice(-2).split("").reverse().join("");
+ if(desc.includes("same 2+ digit substring twice")){for(let len=2;len<=Math.floor(d.length/2);len++)for(let i=0;i+len<=d.length;i++)if(d.indexOf(d.slice(i,i+len),i+len)>=0)return true;return false}
+ if(desc.includes("only 0s and 1s"))return [...d].every(x=>x==="0"||x==="1");
+ if(desc.includes("contains both")&&desc.includes('"69"')&&desc.includes('"420"'))return has("69")&&has("420");
+ if(desc.includes("contains only digits divisible by three"))return [...d].every(x=>+x%3===0);
+ if(desc.includes("contains only digits"))return false;
+ if(desc.includes("ends in a zero"))return ends("0");
+ if(desc.includes("ends in double zeros"))return ends("00");
+ if(desc.includes("ends in a 5"))return ends("5");
+ if((m=desc.match(/ends in ["']?(\d+)["']?/)))return ends(m[1]);
+ if(desc.includes("ends in"))return false;
+ if(desc.includes("a digit appears at every other position")){const need=+(desc.match(/\((\d+) times\)/)||[])[1]||2;return [...new Set(d)].some(x=>{let c=0;for(let i=0;i<d.length;i+=2)if(d[i]===x)c++;return c>=need})}
+ if(desc.includes("uses exactly four different digits"))return unique===4;
+ if(desc.includes("uses exactly three different digits"))return unique===3;
+ if(desc.includes("uses exactly two distinct digits"))return unique===2;
+ if(desc.includes("contains a set of three and a set of two"))return counts.includes(3)&&counts.includes(2);
+ if(desc.includes("contains four identical digits"))return counts.some(c=>c>=4);
+ if(desc.includes("contains five identical digits"))return counts.some(c=>c>=5);
+ if(desc.includes("contains six identical digits"))return counts.some(c=>c>=6);
+ if(desc.includes("contains a sequence")&&desc.includes("consecutive integers"))return hasRun(d,3);
+ if(desc.includes("splits into four consecutive integers in order"))return consecSplit(d,4);
+ if(desc.includes("splits into three consecutive integers in order"))return consecSplit(d,3);
+ if(desc.includes("splits into four consecutive integers"))return consecSplit(d,4);
+ if(desc.includes("splits into three consecutive integers"))return consecSplit(d,3);
+ if(desc.includes("contains four adjacent consecutive integers"))return hasRun(d,4);
+ if(desc.includes("contains three consecutive integers"))return hasRun(d,3);
+ if(desc.includes("contains two consecutive integers"))return hasRun(d,2);
+ if(desc.includes("arithmetic sequence")){const dif=d.slice(1).split("").map((x,i)=>+x-+d[i]);return dif.length>1&&dif.every(x=>x===dif[0])}
+ if(desc.includes("all digits are evenly spaced")){const dif=d.slice(1).split("").map((x,i)=>Math.abs(+x-+d[i]));return dif.length>1&&dif.every(x=>x===dif[0])}
+ if(desc.includes("the sum of its digits equals the product")){const sum=[...d].reduce((a,x)=>a+ +x,0),prod=[...d].reduce((a,x)=>a* +x,1);return sum===prod}
+ if(desc.includes("contains a number raised")||desc.includes("pronic"))return false;
+ if(desc.includes("contains a digit sequence")||desc.includes("consecutive digits"))return hasRun(d,3);
+ return false;
+}
+function rollRank(){
+ const mult=$("difficulty").value==="Easy"?10:$("difficulty").value==="Hard"?.1:1;
+ const cum=[1];let sum=0;for(let i=rankOdds.length-1;i>=0;i--){sum+=rankOdds[i]/100;cum[i]=Math.min(1,sum*mult)}
+ const x=Math.random();for(let i=rankNames.length-1;i>=1;i--)if(x<cum[i])return i;return 0;
+}
+function doRoll(){
+ const difficulty=$("difficulty").value;
+ const range=$("range").value,max=range==="easy"?999:range==="normal"?1000000:9999999999,min=range==="easy"?1:0;
+ const n=Math.floor(Math.random()*(max-min+1))+min,rank=rollRank(),matched=badges.filter(b=>detect(b,n));
+ const unlockMessages=[];
+ if(difficulty==="Normal"&&rank===0&&!state.easyUnlocked){state.easyUnlocked=true;unlockMessages.push("EASY MODE UNLOCKED!");}
+ if(rank>=10&&!state.hardUnlocked){state.hardUnlocked=true;unlockMessages.push("HARD MODE UNLOCKED!");}
+ const groups={},standalone=[];for(const b of matched){if(!b.family)standalone.push(b);else(groups[b.family]??=[]).push(b)}
+ const contributors=[...standalone];for(const arr of Object.values(groups)){arr.sort((a,b)=>b.xp-a.xp);contributors.push(arr[0])}
+ const badgeXP=contributors.reduce((s,b)=>s+b.xp,0),legendary=[1,2,3,7,1000000].includes(n),legendXP=legendary?1000000000:0,baseXP=100,totalXP=baseXP+badgeXP+legendXP,coins=coinRewards[rank];
+ state.xp+=totalXP;state.coins+=coins;state.rolls++;
+ let levelUps=0;while(state.xp>=levelStart(state.level+1)){state.level++;levelUps++}
+ for(const b of matched)state.counts[b.id]=(state.counts[b.id]||0)+1;
+ const item={n,rank:rankNames[rank],coins,xp:totalXP,badgeXP,legendary,unlockMessages,matched:matched.map(b=>({id:b.id,name:b.name,xp:b.xp,family:b.family,contributes:contributors.includes(b)})),time:new Date().toLocaleTimeString()};
+ recent.unshift(item);recent=recent.slice(0,20);state.history=recent;save();updateStats();renderLatest(item,levelUps);renderRecent();updateUnlockUI();if($("collection").style.display!=="none")renderBadges();
+}
+function renderLatest(x,levelUps){
+ $("latestNumber").textContent=fmt(x.n);$("latestRank").textContent=x.rank.toUpperCase();$("latestRank").style.borderColor=rarityColor(x.rank);$("latestRank").style.color=rarityColor(x.rank);
+ const matches=x.matched.length?x.matched.map(b=>`<span class="chip ${b.contributes?"contribute":"mutedchip"}" title="${b.contributes?"Awards XP":"Displayed, but another badge in this family awards more XP"}">${esc(b.name)} · ${fmt(b.xp)} XP${b.contributes?" ✓":""}</span>`).join(""):'<span class="muted">No badges matched this roll.</span>';
+ $("latestResult").innerHTML=`<div class="resultrow"><span>Base roll XP</span><b>+${fmt(100)} XP</b></div><div class="resultrow"><span>Badge XP (family stacking applied)</span><b>+${fmt(x.badgeXP)} XP</b></div><div class="resultrow"><span>Legendary Number bonus</span><b>+${fmt(x.legendary?1000000000:0)} XP</b></div><div class="resultrow"><span>Coins earned</span><b>+${fmt(x.coins)}</b></div><div class="resultrow"><span>Total earned</span><b style="color:var(--gold2)">+${fmt(x.xp)} XP</b></div>${levelUps?`<div class="resultrow"><b style="color:var(--green)">Level up! You gained ${levelUps} level${levelUps>1?"s":""}.</b></div>`:""}${(x.unlockMessages||[]).map(m=>`<div class="resultrow"><b style="color:var(--green)">✦ ${m} ✦</b></div>`).join("")}${x.legendary?'<div class="resultrow"><b style="color:#ffe08a">✦ LEGENDARY NUMBER! +1 BILLION XP ✦</b></div>':""}<h3 style="font-size:12px;margin:14px 0 5px">Matching badges (${x.matched.length})</h3><div class="badgechips">${matches}</div>`;
+}
+function renderRecent(){
+ $("recentList").innerHTML=recent.map(x=>`<div class="rollitem"><div class="rolltop"><span>${fmt(x.n)}</span><span style="color:${rarityColor(x.rank)}">${x.rank}</span></div><div class="rollmeta">${x.time} · +${fmt(x.xp)} XP · +${x.coins} Coins · ${x.matched.length} badges</div></div>`).join("")||'<div class="empty">No rolls yet.</div>';
+}
+$("rollButton").addEventListener("click",doRoll);
+$("difficulty").addEventListener("change",()=>{if($("difficulty").value==="Easy"&&!state.easyUnlocked||$("difficulty").value==="Hard"&&!state.hardUnlocked){$("difficulty").value="Normal"}updateUnlockUI();});
+$("gameTab").onclick=()=>{ $("game").style.display="block";$("collection").style.display="none";$("gameTab").classList.add("active");$("badgesTab").classList.remove("active")};
+$("badgesTab").onclick=()=>{ $("game").style.display="none";$("collection").style.display="block";$("badgesTab").classList.add("active");$("gameTab").classList.remove("active");renderBadges()};
+["search","rarityFilter","familyFilter","statusFilter"].forEach(id=>$(id).addEventListener(id==="search"?"input":"change",renderBadges));
+$("exportBtn").onclick=()=>{const blob=new Blob([JSON.stringify(badges,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="RNG-Universe-Master-Badge-Catalogue.json";a.click();URL.revokeObjectURL(url)};
+renderRecent();updateStats();loadCatalogue();
+</script>
+</body></html>
