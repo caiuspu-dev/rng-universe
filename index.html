@@ -233,7 +233,7 @@ function detect(b,n){
  if(desc.includes("contains three distinct pairs of matching digits"))return counts.filter(c=>c>=2).length>=3;
  if(desc.includes("single pair of ones and no other pairs"))return freq["1"]===2&&counts.filter(c=>c>=2).length===1;
  if(desc.includes("middle two digits match each other but differ from both end digits"))return d.length===4&&d[1]===d[2]&&d[0]!==d[1]&&d[3]!==d[1];
- if(desc.includes("two pairs in the middle, bookended by different digits"))return d.length===6&&d[1]===d[2]&&d[3]===d[4]&&d[0]!==d[1]&&d[5]!==d[4];
+ if(desc.includes("two pairs in the middle, bookended by different digits"))return d.length===6&&d[1]===d[2]&&d[3]===d[4]&&d[1]!==d[3]&&d[0]!==d[1]&&d[5]!==d[4];
  if(desc.includes("four of a kind in the middle, bookended by different digits"))return d.length===6&&d[1]===d[2]&&d[2]===d[3]&&d[3]===d[4]&&d[0]!==d[1]&&d[5]!==d[4];
  if(desc.includes("starts with a pair")&&desc.includes("ends with a different pair"))return d.length>=4&&d[0]===d[1]&&d.at(-1)===d.at(-2)&&d[0]!==d.at(-1);
  if(desc.includes("contains exactly one")&&desc.includes('"0"'))return freq["0"]===1;
